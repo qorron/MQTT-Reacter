@@ -19,10 +19,11 @@ has 'allowed_hosts',
   default => sub { [] },
   ;
 
-override 'can_run' => sub {
-    my $self     = shift;
+around 'can_run' => sub {
+    my ( $orig, $self, @args ) = @_;
     my $hostname = hostname;
-    return grep { $hostname eq $_ } $self->allowed_hosts->@*;
+    return 0 unless grep { $hostname eq $_ } $self->allowed_hosts->@*;
+    return $self->$orig(@args);
   };
 
 1;

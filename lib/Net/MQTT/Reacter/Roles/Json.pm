@@ -22,14 +22,7 @@ has 'j',
 
 sub _build_j {
 	my $self = shift;
-	my $j;
-	if ( $ENV{HARNESS_ACTIVE} || 1 ) {
-		$j = JSON->new->pretty->canonical;
-	}
-	else {
-		$j = JSON->new;
-	}
-	return $j;
+	return JSON->new->canonical;
 }
 
 

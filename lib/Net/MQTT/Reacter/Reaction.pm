@@ -19,6 +19,7 @@ has 'retain',
   isa     => 'Bool',
   default => 0,
   ;
+# NOTE: not used yet: Net::MQTT::Simple only publishes with QoS 0.
 has 'qos',
   is      => 'rw',
   isa     => 'Int',

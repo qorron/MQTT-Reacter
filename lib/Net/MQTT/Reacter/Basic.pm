@@ -44,7 +44,7 @@ sub react_in_a_safe_way {
         @return = $self->react($topic, $message );
     };
     if ($@ )  {
-		$log->errorf( 'failed topic: %s\nmsg: >>%s<<\nError: %s', $topic, $message, $@ );
+		$log->errorf( "failed topic: %s\nmsg: >>%s<<\nError: %s", $topic, $message, $@ );
     }
     return @return;
 }

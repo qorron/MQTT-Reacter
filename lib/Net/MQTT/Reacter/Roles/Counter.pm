@@ -170,6 +170,7 @@ sub off {
 		if ( $self->can_map_counter($counter)
 			)
 		{
+			$self->_set_counter( $counter, 0 );
 			return $self->_get_reactions_by_index( $counter, 0 );
 		}
 		else {
@@ -233,7 +234,7 @@ sub react {
 	if ($extracted_action) {
 		my $mapped_action = $self->get_action_mapping($extracted_counter)->{$extracted_action};
 		return $self->$mapped_action($extracted_counter) if $mapped_action && $self->can($mapped_action);
-		warn "can't $extracted_action";
+		$log->warnf( 'No mapped action for %s', $extracted_action );
 	}
 	return;
 }

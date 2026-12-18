@@ -37,3 +37,7 @@ inc/
 *.swp
 
 test_state
+
+# local, private: never publish
+/lib_private_examples/
+/config
