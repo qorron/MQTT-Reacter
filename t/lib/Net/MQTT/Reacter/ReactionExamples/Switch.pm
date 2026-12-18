@@ -12,7 +12,8 @@ use Moose;
 
 use namespace::autoclean;
 
-with 'Net::MQTT::Reacter::Roles::Basic', 'Net::MQTT::Reacter::Roles::Mapping', 'Net::MQTT::Reacter::Roles::Json';
+extends 'Net::MQTT::Reacter::Basic';
+with 'Net::MQTT::Reacter::Roles::Mapping', 'Net::MQTT::Reacter::Roles::Json';
 
 
 has '+subscribe_topic',

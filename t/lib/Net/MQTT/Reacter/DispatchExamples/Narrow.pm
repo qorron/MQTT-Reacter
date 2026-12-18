@@ -1,7 +1,7 @@
 package Net::MQTT::Reacter::DispatchExamples::Narrow;
 use Moose;
 use Net::MQTT::Reacter::Reaction;
-with 'Net::MQTT::Reacter::Roles::Basic';
+extends 'Net::MQTT::Reacter::Basic';
 has '+subscribe_topic', default => sub { ['room/kitchen'] };
 sub react {
     my ( $self, $topic, $message ) = @_;

@@ -12,7 +12,7 @@ use Moose;
 
 use namespace::autoclean;
 
-with 'Net::MQTT::Reacter::Roles::Basic';
+extends 'Net::MQTT::Reacter::Basic';
 
 
 has '+subscribe_topic',

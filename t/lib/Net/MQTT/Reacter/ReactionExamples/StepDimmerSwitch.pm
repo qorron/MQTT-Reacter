@@ -14,7 +14,8 @@ use Net::MQTT::Reacter::Reaction;
 
 use namespace::autoclean;
 
-with 'Net::MQTT::Reacter::Roles::Basic', 'Net::MQTT::Reacter::Roles::ExtractAction',
+extends 'Net::MQTT::Reacter::Basic';
+with 'Net::MQTT::Reacter::Roles::ExtractAction',
   'Net::MQTT::Reacter::Roles::Counter';
 
 
