@@ -10,6 +10,7 @@ use DDP;
 use Moose;
 
 use Log::Any qw($log);
+use Encode ();
 use namespace::autoclean;
 
 with 'Net::MQTT::Reacter::Roles::Json';
@@ -53,5 +54,14 @@ sub _build_message {
         return $self->data;
     }
 }
+# The message as UTF-8 encoded bytes: this is what goes over the wire.
+# message itself is a character string (like everything reactors see).
+sub payload {
+    my $self    = shift;
+    my $message = $self->message;
+    return $message unless defined $message;
+    return Encode::encode( 'UTF-8', $message );
+}
+
 1;
 

@@ -10,6 +10,10 @@ use Log::Any::Adapter ('Stderr');
 use Getopt::Long;
 use Log::Any qw($log);
 
+# reactors and log messages deal in characters; print them as UTF-8
+binmode STDOUT, ':encoding(UTF-8)';
+binmode STDERR, ':encoding(UTF-8)';
+
 # use lib qw( lib lib_private_examples /usr/local/lib/home_automation/perl );
 
 use Net::MQTT::Reacter;
@@ -45,10 +49,10 @@ my ( $dispatch, @filters ) = $r->build_dispatcher(
     publish => sub {
         my $reaction = shift;
         if ( $reaction->retain ) {
-            $mqtt->retain( $reaction->topic, $reaction->message );
+            $mqtt->retain( $reaction->topic, $reaction->payload );
         }
         else {
-            $mqtt->publish( $reaction->topic, $reaction->message );
+            $mqtt->publish( $reaction->topic, $reaction->payload );
         }
     },
 );

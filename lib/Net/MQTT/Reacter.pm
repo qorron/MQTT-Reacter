@@ -13,6 +13,7 @@ use Log::Any qw($log);
 use Module::Pluggable::Object;
 use Net::MQTT::Simple ();
 use Scalar::Util qw(refaddr);
+use Encode ();
 use namespace::autoclean;
 
 #use lib qw'../lib lib t/lib';
@@ -97,6 +98,10 @@ sub _load_failed {
 # filter (once per reactor) and calls $args{publish}->($reaction) for each
 # Net::MQTT::Reacter::Reaction returned.
 #
+# UTF-8: reactors work with character strings. Incoming payloads are decoded
+# from UTF-8 here (payloads that are not valid UTF-8, i.e. binary data, are
+# passed on unchanged); publish the outgoing bytes with $reaction->payload.
+#
 # Options: publish (required coderef), only (reactor class name to restrict to).
 sub build_dispatcher {
     my ( $self, %args ) = @_;
@@ -118,7 +123,8 @@ sub build_dispatcher {
     }
 
     my $dispatch = sub {
-        my ( $topic, $message ) = @_;
+        my ( $topic, $raw ) = @_;
+        my $message = _decode_payload($raw);
         my %seen;
         for my $route (@routes) {
             my ( $regex, $reactor ) = @$route;
@@ -134,6 +140,15 @@ sub build_dispatcher {
     };
 
     return ( $dispatch, sort keys %filters );
+}
+
+sub _decode_payload {
+    my $bytes = shift;
+    return $bytes unless defined $bytes;
+    my $chars = eval {
+        Encode::decode( 'UTF-8', $bytes, Encode::FB_CROAK | Encode::LEAVE_SRC );
+    };
+    return defined $chars ? $chars : $bytes;
 }
 
 __PACKAGE__->meta()->make_immutable();
