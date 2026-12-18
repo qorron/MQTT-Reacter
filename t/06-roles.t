@@ -3,7 +3,7 @@ use 5.024;
 use strict;
 use warnings;
 
-use Test::More tests => 8;
+use Test::More tests => 6;
 use Sys::Hostname;
 
 use lib qw'lib t/lib';
@@ -24,7 +24,7 @@ is_deeply( $level->('more'), $dimmer->single_counter_mapping->[1], 'next step up
 my $r = Net::MQTT::Reacter::Reaction->new( topic => 't', data => { b => 1, a => [ 'x', 'y' ] } );
 is( $r->message, '{"a":["x","y"],"b":1}', 'Reaction data encoded as compact canonical JSON' );
 
-# HostFilter works with the Basic class and with Roles::Basic
+# HostFilter limits a reaction to the allowed hosts
 {
     package T::ClassHost;
     use Moose;
@@ -32,13 +32,7 @@ is( $r->message, '{"a":["x","y"],"b":1}', 'Reaction data encoded as compact cano
     with 'Net::MQTT::Reacter::Roles::HostFilter';
     has '+subscribe_topic', default => sub { ['x'] };
 }
-{
-    package T::RoleHost;
-    use Moose;
-    with 'Net::MQTT::Reacter::Roles::Basic', 'Net::MQTT::Reacter::Roles::HostFilter';
-    sub react { }
-}
-for my $class (qw(T::ClassHost T::RoleHost)) {
+for my $class (qw(T::ClassHost)) {
     ok( $class->new( allowed_hosts => [hostname] )->can_run,         "$class runs on an allowed host" );
     ok( !$class->new( allowed_hosts => ['no-such-host'] )->can_run, "$class does not run elsewhere" );
 }

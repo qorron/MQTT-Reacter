@@ -11,9 +11,10 @@ use Moose;
 
 use namespace::autoclean;
 
-# This is the base role for every reacetion
+# Base class for every reaction: extend it and implement react().
 # It provides these features:
-# - eval'd execution of your code so errors do not crash the service.
+# - react_in_a_safe_way: eval'd execution of react() so errors do not crash the service.
+# - can_run: override it (or compose Roles::HostFilter) to limit where a reaction runs.
 
 
 has 'subscribe_topic',
