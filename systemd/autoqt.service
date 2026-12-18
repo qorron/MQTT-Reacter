@@ -1,15 +1,16 @@
 [Unit]
-Description=Automatic MQTT Thing
-After=network.target auditd.service
+Description=autoqt - react to MQTT messages (Net::MQTT::Reacter)
+# wait until the network is actually up, not just configured
+Wants=network-online.target
+After=network-online.target
 
 [Service]
-EnvironmentFile=-/etc/default/autoqt
+# provides MQTT_HOST, ZIGBEE_TOPIC, PERLLIB, ...; without it autoqt cannot work,
+# so fail loudly instead of starting with a broken environment
+EnvironmentFile=/etc/default/autoqt
 ExecStart=/usr/local/lib/home_automation/autoqt.pl
-KillMode=process
 Restart=always
 RestartSec=3
 
 [Install]
 WantedBy=multi-user.target
-Alias=autoqt.service
-
