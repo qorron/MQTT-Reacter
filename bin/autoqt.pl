@@ -19,56 +19,44 @@ my $reaction_namespace = 'Net::MQTT::Reacter::MyReactions';
 my $mqtt_host          = $ENV{MQTT_HOST} // '127.0.0.1';
 my $verbose;
 my $filter;
+my $strict;
 GetOptions(
     "namespace=s" => \$reaction_namespace,
-    "host=s"      => \$mqtt_host,            # string
+    "host=s"      => \$mqtt_host,
     "verbose"     => \$verbose,
     "filter=s"    => \$filter,
-  )                                          # flag
-  or die("Error in command line arguments\n");
+    "strict"      => \$strict,    # die if any plugin fails to load
+) or die("Error in command line arguments\n");
+
+my $r = Net::MQTT::Reacter->new( reaction_namespace => $reaction_namespace );
+say join "\n", "Loading Plugins:", map { ref } $r->reactions->@*;
+if ( $r->has_load_errors ) {
+    my $msg = join "\n", "Plugins that failed to load:",
+      map { "  $_->{plugin} ($_->{stage}): $_->{error}" } $r->load_errors->@*;
+    die "$msg\n" if $strict;
+    warn "$msg\n";
+}
 
 $log->infof( 'Connecting to %s', $mqtt_host );
 my $mqtt = Net::MQTT::Simple->new($mqtt_host);
 
-my $r = Net::MQTT::Reacter->new( reaction_namespace => $reaction_namespace );
-say join "\n", "Loading Plugins:", map { ref } $r->reactions->@*;
-my %reactions;
-for my $reactor ( $r->reactions->@* ) {
-    say 'Checking: ' . ref $reactor;
-    next if $filter && $filter ne ref $reactor;
-    if ( $reactor->can_run ) {
-        say sprintf( 'Loading %s because it can run.', ref($reactor) );
-        for my $topic ( $reactor->subscribe_topic->@* ) {
-            $reactions{$topic} = sub {
-                say sprintf( 'Reactor for %s is a %s Message: %s',
-                    $_[0], ref($reactor), $_[1] );
-                my $reactions = $reactor->react(@_);
-                if ( $reactions && ref $reactions eq 'ARRAY' && $reactions->@* )
-                {
-                    for my $reaction ( $reactions->@* ) {
-                        if ( $reaction->retain ) {
-                            $mqtt->retain( $reaction->topic,
-                                $reaction->message );
-                        }
-                        else {
-                            $mqtt->publish( $reaction->topic,
-                                $reaction->message );
-                        }
-                    }
-                }
-            }
+my ( $dispatch, @filters ) = $r->build_dispatcher(
+    only    => $filter,
+    publish => sub {
+        my $reaction = shift;
+        if ( $reaction->retain ) {
+            $mqtt->retain( $reaction->topic, $reaction->message );
         }
-    }
-    else {
-        say sprintf( 'Not loading %s because it can not run.', ref($reactor) );
-    }
-    say 'next..';
-}
+        else {
+            $mqtt->publish( $reaction->topic, $reaction->message );
+        }
+    },
+);
+die "no reactors" unless @filters;
 
-die "no reactors" unless keys %reactions;
-say join "\n", "Subscribing to:", sort keys %reactions;
-
-$mqtt->subscribe(%reactions);
+say join "\n", "Subscribing to:", @filters;
+# every filter gets the same dispatcher, see Net::MQTT::Reacter::build_dispatcher
+$mqtt->subscribe( map { $_ => $dispatch } @filters );
 
 say 'Subscriptions set, run';
 $mqtt->run();

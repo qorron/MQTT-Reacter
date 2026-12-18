@@ -5,7 +5,7 @@ use warnings;
 use Data::Dumper;
 
 
-use Test::More tests => 10;
+use Test::More tests => 11;
 
 use lib qw'lib t/lib';
 
@@ -14,6 +14,8 @@ use Net::MQTT::Reacter::Reaction;
 
 my $r = Net::MQTT::Reacter->new(reaction_namespace => 'Net::MQTT::Reacter::ReactionExamples');
 my @reactions = sort map {ref} $r->reactions->@*;
+ok( !$r->has_load_errors, 'All plugins loaded without errors' )
+	or diag explain $r->load_errors;
 is_deeply(
 	\@reactions,
 	[   'Net::MQTT::Reacter::ReactionExamples::Simple',
