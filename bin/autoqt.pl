@@ -3,10 +3,12 @@ use 5.024;
 use strict;
 use warnings;
 use Data::Dumper;
+use DDP;
 
 use Net::MQTT::Simple;
 use Log::Any::Adapter ('Stderr');
 use Getopt::Long;
+use Log::Any qw($log);
 
 # use lib qw( lib lib_private_examples /usr/local/lib/home_automation/perl );
 
@@ -25,12 +27,14 @@ GetOptions(
   )                                          # flag
   or die("Error in command line arguments\n");
 
+$log->infof( 'Connecting to %s', $mqtt_host );
 my $mqtt = Net::MQTT::Simple->new($mqtt_host);
 
 my $r = Net::MQTT::Reacter->new( reaction_namespace => $reaction_namespace );
 say join "\n", "Loading Plugins:", map { ref } $r->reactions->@*;
 my %reactions;
 for my $reactor ( $r->reactions->@* ) {
+    say 'Checking: ' . ref $reactor;
     next if $filter && $filter ne ref $reactor;
     if ( $reactor->can_run ) {
         say sprintf( 'Loading %s because it can run.', ref($reactor) );
@@ -58,11 +62,13 @@ for my $reactor ( $r->reactions->@* ) {
     else {
         say sprintf( 'Not loading %s because it can not run.', ref($reactor) );
     }
+    say 'next..';
 }
 
 die "no reactors" unless keys %reactions;
 say join "\n", "Subscribing to:", sort keys %reactions;
 
 $mqtt->subscribe(%reactions);
-$mqtt->run();
 
+say 'Subscriptions set, run';
+$mqtt->run();
