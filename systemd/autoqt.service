@@ -5,9 +5,16 @@ Wants=network-online.target
 After=network-online.target
 
 [Service]
-# provides MQTT_HOST, ZIGBEE_TOPIC, PERLLIB, ...; without it autoqt cannot work,
+# shared home automation settings: MQTT_HOST, ZIGBEE_TOPIC, PERLLIB,
+# HOME_AUTOMATION_STATE_PATH, ...; without it autoqt cannot work,
 # so fail loudly instead of starting with a broken environment
-EnvironmentFile=/etc/default/autoqt
+EnvironmentFile=/etc/default/automation
+User=automation
+Group=automation
+# State files written by earlier versions running as root cannot be updated
+# by the automation user (Path::Tiny touch -> utime: Permission denied).
+# Hand them over before starting; "+" runs this one step as root.
+ExecStartPre=+/bin/sh -c 'chown automation:automation "${HOME_AUTOMATION_STATE_PATH}"/present_* "${HOME_AUTOMATION_STATE_PATH}"/heartbeat_* 2>/dev/null || true'
 ExecStart=/usr/local/lib/home_automation/autoqt.pl
 Restart=always
 RestartSec=3
