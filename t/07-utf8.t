@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use utf8;
 
-use Test::More tests => 9;
+use Test::More tests => 11;
 
 use lib qw'lib t/lib';
 
@@ -42,3 +42,9 @@ ok( utf8::downgrade( my $copy = $out[1], 1 ), 'Payload is a byte string Net::MQT
 
 $dispatch->( 'echo/text', 'plain' );
 is( $echo->received, 'plain', 'ASCII payloads unchanged' );
+
+# the retain flag reaches react()
+$dispatch->( 'echo/text', 'old', 1 );
+ok( $echo->retained, 'Retained message is flagged' );
+$dispatch->( 'echo/text', 'new', 0 );
+ok( !$echo->retained, 'Live message is not flagged' );

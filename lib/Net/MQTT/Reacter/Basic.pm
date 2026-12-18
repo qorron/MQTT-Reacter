@@ -38,11 +38,13 @@ sub can_run {
 	return 1;
 }
 
+# react( $topic, $message, $retain ): $retain is true for a retained message
+# the broker replays on subscribe (e.g. at every service start), not a new event.
 sub react_in_a_safe_way {
-    my ($self, $topic, $message ) = @_;
+    my ($self, $topic, $message, $retain ) = @_;
     my @return;
     eval {
-        @return = $self->react($topic, $message );
+        @return = $self->react($topic, $message, $retain );
     };
     if ($@ )  {
 		$log->errorf( "failed topic: %s\nmsg: >>%s<<\nError: %s", $topic, $message, $@ );

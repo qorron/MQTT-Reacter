@@ -95,7 +95,7 @@ sub _load_failed {
 # matches a topic, so subscribe every filter to the same $dispatch:
 #   $mqtt->subscribe( map { $_ => $dispatch } @topic_filters );
 # $dispatch then hands the message to every runnable reactor with a matching
-# filter (once per reactor) and calls $args{publish}->($reaction) for each
+# filter (once per reactor), passing on the retain flag, and calls $args{publish}->($reaction) for each
 # Net::MQTT::Reacter::Reaction returned.
 #
 # UTF-8: reactors work with character strings. Incoming payloads are decoded
@@ -123,7 +123,7 @@ sub build_dispatcher {
     }
 
     my $dispatch = sub {
-        my ( $topic, $raw ) = @_;
+        my ( $topic, $raw, $retain ) = @_;
         my $message = _decode_payload($raw);
         my %seen;
         for my $route (@routes) {
@@ -133,7 +133,7 @@ sub build_dispatcher {
             $log->infof( 'Reactor for %s is a %s Message: %s',
                 $topic, ref $reactor, $message );
             # list context: react_in_a_safe_way returns a list
-            my ($reactions) = $reactor->react_in_a_safe_way( $topic, $message );
+            my ($reactions) = $reactor->react_in_a_safe_way( $topic, $message, $retain );
             next unless ref $reactions eq 'ARRAY';
             $publish->($_) for $reactions->@*;
         }
